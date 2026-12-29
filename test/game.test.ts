@@ -5,7 +5,7 @@ import { newGame, play } from '../src/game/game.engine.js'
 test('enforces turn, target, occupancy and revision without mutating rejected moves', () => {
   const g = newGame()
   play(g, 'X', 0, 3, 0)
-  for (const args of [['X',3,2,1], ['O',1,2,1], ['O',3,2,0], ['O',3,9,1]]) {
+  for (const args of [['X',3,2,1], ['O',1,2,1], ['O',3,2,0], ['O',3,9,1]] as const) {
     assert.throws(() => play(g, ...args))
   }
   play(g, 'O', 3, 0, 1)

@@ -4,12 +4,24 @@ const lines = [
   [0, 4, 8], [2, 4, 6],
 ]
 
-function outcome(cells, mark) {
+export type Mark = 'X' | 'O'
+export type Result = Mark | 'draw' | null
+export interface GameState {
+  boards: (Mark | null)[][]
+  results: Result[]
+  turn: Mark
+  target: number | null
+  winner: Result
+  last: { board: number; cell: number } | null
+  ply: number
+}
+
+function outcome(cells: Result[], mark: Mark): Result {
   if (lines.some(line => line.every(i => cells[i] === mark))) return mark
   return cells.every(Boolean) ? 'draw' : null
 }
 
-export function newGame() {
+export function newGame(): GameState {
   return {
     boards: Array.from({ length: 9 }, () => Array(9).fill(null)),
     results: Array(9).fill(null),
@@ -17,10 +29,14 @@ export function newGame() {
   }
 }
 
-export function play(game, mark, board, cell, ply) {
+function isCell(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 9
+}
+
+export function play(game: GameState, mark: Mark, board: unknown, cell: unknown, ply: unknown): void {
   if (game.winner) throw new Error('Ván đấu đã kết thúc.')
   if (game.turn !== mark || game.ply !== ply) throw new Error('Lượt chơi đã thay đổi.')
-  if (![board, cell].every(i => Number.isInteger(i) && i >= 0 && i < 9)) throw new Error('Ô không hợp lệ.')
+  if (!isCell(board) || !isCell(cell)) throw new Error('Ô không hợp lệ.')
   if ((game.target !== null && game.target !== board) || game.results[board] || game.boards[board][cell]) {
     throw new Error('Hãy chọn ô trống trên bàn được phép đánh.')
   }

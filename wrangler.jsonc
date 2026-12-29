@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "uwu-ultimate-xo-worker",
+  "main": "workers/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "services": [{ "binding": "CHAT", "service": "uwu-chat-worker" }],
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "UltimateRoom" }]
+  },
+  "exports": {
+    "UltimateRoom": { "type": "durable-object", "storage": "sqlite" }
+  }
+}
