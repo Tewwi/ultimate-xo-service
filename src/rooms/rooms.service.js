@@ -1,9 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
-import { newGame, play } from './game.js'
-
-export function fail(status, message) {
-  throw Object.assign(new Error(message), { status })
-}
+import { newGame, play } from '../game/game.engine.js'
+import { chatMessage } from '../chat/chat.service.js'
+import { fail } from './room.protocol.js'
 
 function member(input, mark) {
   const name = input.name === undefined ? (mark ? 'Người chơi ' + mark : 'Khán giả') : input.name
@@ -19,17 +17,6 @@ function snapshot(room, viewer) {
     members: room.members.map(({ id, name, mark, ready, lastSeen }) =>
       ({ id, name, mark, ready, online: Date.now() - lastSeen < 20_000 })),
   }
-}
-
-function chatMessage(actor, input) {
-  const text = typeof input.text === 'string' ? input.text.trim() : ''
-  const gif = input.gifUrl ?? null
-  if (gif !== null) {
-    if (text || typeof gif !== 'string' || gif.length > 1500 || !URL.canParse(gif) || new URL(gif).protocol !== 'https:') {
-      fail(400, 'Liên kết GIF không hợp lệ.')
-    }
-  } else if (!text || text.length > 500) fail(400, 'Tin nhắn cần có từ 1 đến 500 ký tự.')
-  return { id: randomUUID(), participantId: actor.id, participantName: actor.name, text, gif, sentAt: Date.now() }
 }
 
 export function createRoomService() {

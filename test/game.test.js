@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { newGame, play } from './game.js'
+import { newGame, play } from '../src/game/game.engine.js'
 
 test('enforces turn, target, occupancy and revision without mutating rejected moves', () => {
   const g = newGame()
