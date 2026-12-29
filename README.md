@@ -18,7 +18,7 @@ Chủ phòng giữ ghế X, người chơi thứ hai giữ ghế O và các thà
    }
    ```
 
-3. Chạy `npm run dev` trong `uwu-game-client/client` rồi mở `/game/ultimate-tic-tac-toe`. Nếu cần, đặt `ULTIMATE_TTT_SERVICE_ORIGIN` cho Next.js và `NEXT_PUBLIC_ULTIMATE_TTT_CHAT_ORIGIN` cho Socket.IO và GIF. Chat phải cho phép origin của client trong `CORS_ORIGINS`.
+3. Đặt `NEXT_PUBLIC_ULTIMATE_TTT_LOCAL=true` trong `uwu-game-client/client/.env.local`. Chạy `npm run dev` trong thư mục client rồi mở `/game/ultimate-tic-tac-toe`. Client gọi trực tiếp game ở cổng 3006 và Chat ở cổng 3002. Dùng `NEXT_PUBLIC_ULTIMATE_TTT_API_ORIGIN` và `NEXT_PUBLIC_ULTIMATE_TTT_CHAT_ORIGIN` nếu cần đổi địa chỉ. Đặt `CORS_ORIGINS` của game và Chat theo origin của frontend nếu chạy frontend ngoài các origin local mặc định.
 
 `POST /rooms/:code/chat-ticket` nhận Bearer token của thành viên và trả `ticket`, `expiresAt`, `chatRoomId`. Chat Service xác minh membership, gửi/nhận tin, quản lý lịch sử và cung cấp tìm GIF. Khi rời hoặc đóng phòng, Ultimate XO ghi sự kiện thu hồi rồi gửi callback cho Chat. Ở môi trường local, vòng đời phòng và hàng đợi callback gắn với tiến trình NestJS.
 
@@ -27,7 +27,7 @@ Chủ phòng giữ ghế X, người chơi thứ hai giữ ghế O và các thà
 1. Chạy `npm ci`, `npm run build:worker` và `npm run test:worker`. Chat Worker `uwu-chat-worker` cần tồn tại trên cùng tài khoản Cloudflare để binding `CHAT` hoạt động.
 2. Deploy Ultimate XO bằng `npm run deploy:worker`. Đặt secret bằng `npm exec -- wrangler secret put CHAT_SHARED_SECRET`. Dùng secret riêng cho Cloudflare.
 3. Thêm cấu hình game vào `GAMES_JSON` của Chat Worker, giữ các mục game khác. Dùng secret cùng giá trị và đặt `membershipUrl` thành URL trực tiếp của Ultimate XO Worker, ví dụ `https://uwu-ultimate-xo-worker.<subdomain>.workers.dev/internal/chat/membership`. Đường dẫn này xác thực bằng bearer secret theo hợp đồng Chat Service.
-4. Deploy Cloudflare Gateway có binding `ULTIMATE_XO`. Kiểm tra `GET /api/ultimate-tic-tac-toe/health/ready`. Khi build/deploy client, đặt `NEXT_PUBLIC_ULTIMATE_TTT_GATEWAY_ORIGIN` thành URL gateway. Client dùng gateway cho API game, WebSocket chat và GIF. Đưa origin của client vào danh sách CORS của gateway và Chat Worker.
+4. Deploy Cloudflare Gateway có binding `ULTIMATE_XO`. Kiểm tra `GET /api/ultimate-tic-tac-toe/health/ready`. Client mặc định dùng `https://uwu-game-gateway.uwu-service.workers.dev` cho API game, WebSocket chat và GIF. Nếu gateway có URL khác, đặt `NEXT_PUBLIC_ULTIMATE_TTT_API_ORIGIN` khi build/deploy client. Đưa origin của client vào danh sách CORS của gateway và Chat Worker.
 5. Tạo phòng, mở một phiên khác để tham gia, gửi tin và tải lại trang để kiểm tra lịch sử. Rời hoặc đóng phòng để xác nhận Chat ngắt các socket tương ứng. Nếu log Worker có `Chat revocation rejected` hoặc `Chat revocation exceeded retry window`, dùng event ID để tra lại sự kiện trong `room-slot.jobs` của Durable Object và đối chiếu cấu hình hoặc lỗi phản hồi ở phía Chat. Các sự kiện đó được giữ với `nextAt: null`.
 
 Để chạy Worker local, đặt secret trong `.dev.vars` và chạy `npm run dev:worker` ở cổng 8786. Chạy Chat Worker local cùng phiên phát triển và cấu hình membership trỏ đến cổng 8786. Dùng Cloudflare Gateway local hoặc gọi HTTP trực tiếp vào game Worker trong lúc kiểm tra.
